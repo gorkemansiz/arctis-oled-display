@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using AudioHub.Data;
 using AudioHub.Display;
@@ -19,7 +20,7 @@ public sealed class TrayApp : ApplicationContext
     readonly VolumeWatcher volume = new(VolumeWatcher.ReadDefaultOutput);
     readonly ClaudePage claudePage;
     readonly VolumePage volumePage;
-    readonly BluetoothPage bluetoothPage = new();
+    readonly BluetoothPage bluetoothPage;
     readonly PageDirector director;
     readonly HubEngine engine;
     readonly IdleWatcher idle = new();
@@ -38,10 +39,11 @@ public sealed class TrayApp : ApplicationContext
 
     public TrayApp()
     {
-        var clockPage = new ClockPage();
+        var clockPage = new ClockPage(settings);
         claudePage = new ClaudePage(() => usage.Snapshot, settings);
         var musicPage = new MusicPage(() => music.Current, settings);
-        volumePage = new VolumePage(() => volume.Current);
+        volumePage = new VolumePage(() => volume.Current, settings);
+        bluetoothPage = new BluetoothPage(settings);
         director = new PageDirector([clockPage, claudePage, musicPage, artPage], _ =>
         {
             bool playing = musicPage.IsAvailable(DateTimeOffset.Now);
@@ -115,42 +117,54 @@ public sealed class TrayApp : ApplicationContext
 
     ContextMenuStrip BuildMenu()
     {
+        // Texts are filled in whenever the menu opens, so a new language shows at once.
         var menu = new ContextMenuStrip();
-        var hub = new ToolStripMenuItem { Enabled = false };
-        var claude = new ToolStripMenuItem { Enabled = false };
-        var keys = new ToolStripMenuItem
+        Info(t => engine.Paused ? t.HubPaused : engine.Online ? t.HubOnline : t.HubWaiting);
+        Info(t => usage.Status switch
         {
-            Enabled = false,
-            Text = hotkeys.Registered ? "Sayfa gez: Ctrl+Alt+Sol / Sağ" : "Ctrl+Alt+Sol / Sağ başka bir programda",
-        };
-        var pause = Check("Duraklat", () => engine.Paused, on => engine.Paused = on);
-        var showClaude = Check("Claude sayfası", () => settings.ShowClaude, on => { settings.ShowClaude = on; Save(); });
-        var showMusic = Check("Şarkı sayfası", () => settings.ShowMusic, on => { settings.ShowMusic = on; Save(); });
-        var saver = Check("Ekran koruyucu", () => settings.Screensaver, on => { settings.Screensaver = on; Save(); });
-        var autostart = Check("Windows ile başlat", IsAutostart, SetAutostart);
-        menu.Items.AddRange([hub, claude, keys, new ToolStripSeparator(), pause, showClaude, showMusic, saver, autostart, new ToolStripSeparator()]);
-        menu.Items.Add("GIF klasörünü aç", null, (_, _) => OpenGifFolder());
-        menu.Items.Add("Çıkış", null, (_, _) => ExitThread());
-        menu.Opening += (_, _) =>
-        {
-            hub.Text = engine.Paused ? "Hub: duraklatıldı" : engine.Online ? "Hub: bağlı" : "Hub: SteelSeries GG bekleniyor";
-            claude.Text = usage.Status switch
-            {
-                UsageStatus.Ok => $"Claude: güncel ({usage.Snapshot!.FetchedAt:HH:mm})",
-                UsageStatus.Waiting => "Claude: bekleniyor",
-                UsageStatus.Billed => "Claude: durduruldu, /usage artık ücretsiz değil",
-                _ => "Claude: okunamadı, terminalde \"claude auth login\" dene",
-            };
-        };
+            UsageStatus.Ok => string.Format(t.Culture, t.ClaudeCurrent, usage.Snapshot!.FetchedAt.ToString("HH:mm", CultureInfo.InvariantCulture)),
+            UsageStatus.Waiting => t.ClaudeWaiting,
+            UsageStatus.Billed => t.ClaudeBilled,
+            _ => t.ClaudeFailed,
+        });
+        Info(t => hotkeys.Registered ? t.BrowseKeys : t.BrowseKeysTaken);
+        menu.Items.Add(new ToolStripSeparator());
+        Check(menu.Items, t => t.Pause, () => engine.Paused, on => engine.Paused = on);
+        Check(menu.Items, t => t.ClaudeScreen, () => settings.ShowClaude, on => { settings.ShowClaude = on; Save(); });
+        Check(menu.Items, t => t.MusicScreen, () => settings.ShowMusic, on => { settings.ShowMusic = on; Save(); });
+        Check(menu.Items, t => t.Screensaver, () => settings.Screensaver, on => { settings.Screensaver = on; Save(); });
+        Check(menu.Items, t => t.StartWithWindows, IsAutostart, SetAutostart);
+
+        var languages = new ToolStripMenuItem("Dil / Language"); // readable to someone stuck in the other language
+        menu.Items.Add(languages);
+        Language("auto", t => t.Automatic);
+        Language("tr", _ => "Türkçe");
+        Language("en", _ => "English");
+
+        menu.Items.Add(new ToolStripSeparator());
+        Add(menu.Items, t => t.OpenGifFolder).Click += (_, _) => OpenGifFolder();
+        Add(menu.Items, t => t.Exit).Click += (_, _) => ExitThread();
         return menu;
 
-        ToolStripMenuItem Check(string text, Func<bool> get, Action<bool> set)
+        ToolStripMenuItem Add(ToolStripItemCollection to, Func<Texts, string> text)
         {
-            var item = new ToolStripMenuItem(text);
-            item.Click += (_, _) => set(!get());
-            menu.Opening += (_, _) => item.Checked = get();
+            var item = new ToolStripMenuItem(text(settings.Texts));
+            menu.Opening += (_, _) => item.Text = text(settings.Texts);
+            to.Add(item);
             return item;
         }
+
+        void Info(Func<Texts, string> text) => Add(menu.Items, text).Enabled = false;
+
+        void Check(ToolStripItemCollection to, Func<Texts, string> text, Func<bool> get, Action<bool> set)
+        {
+            var item = Add(to, text);
+            item.Click += (_, _) => set(!get());
+            menu.Opening += (_, _) => item.Checked = get();
+        }
+
+        void Language(string code, Func<Texts, string> text) =>
+            Check(languages.DropDownItems, text, () => settings.Language == code, _ => { settings.Language = code; Save(); });
     }
 
     void Save()
@@ -158,7 +172,7 @@ public sealed class TrayApp : ApplicationContext
         try { settings.Save(Settings.DefaultPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            tray.ShowBalloonTip(5000, "AudioHub", "Ayarlar kaydedilemedi: " + e.Message, ToolTipIcon.Warning);
+            tray.ShowBalloonTip(5000, "AudioHub", settings.Texts.SaveFailed + e.Message, ToolTipIcon.Warning);
         }
     }
 
@@ -171,7 +185,7 @@ public sealed class TrayApp : ApplicationContext
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            tray.ShowBalloonTip(5000, "AudioHub", "Klasör açılamadı: " + e.Message, ToolTipIcon.Warning);
+            tray.ShowBalloonTip(5000, "AudioHub", settings.Texts.FolderFailed + e.Message, ToolTipIcon.Warning);
         }
     }
 

@@ -3,10 +3,8 @@ using AudioHub.Display;
 
 namespace AudioHub.Pages;
 
-public sealed class ClockPage : IPage
+public sealed class ClockPage(Settings settings) : IPage
 {
-    static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
-
     public bool IsAvailable(DateTimeOffset now) => true;
 
     public void Draw(Frame f, DateTimeOffset now, TimeSpan shown)
@@ -20,6 +18,6 @@ public sealed class ClockPage : IPage
             f.Fill(62, 13, 4, 4);
             f.Fill(62, 24, 4, 4);
         }
-        PixelText.Small.DrawCentered(f, 33, now.ToString("d MMMM dddd", Turkish));
+        PixelText.Small.DrawCentered(f, 33, now.ToString(settings.Texts.DateFormat, settings.Texts.Culture));
     }
 }

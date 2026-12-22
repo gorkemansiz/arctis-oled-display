@@ -3,7 +3,7 @@ using AudioHub.Display;
 
 namespace AudioHub.Pages;
 
-public sealed class VolumePage(Func<VolumeState?> volume) : IPage
+public sealed class VolumePage(Func<VolumeState?> volume, Settings settings) : IPage
 {
     public bool IsAvailable(DateTimeOffset now) => volume() != null;
 
@@ -11,7 +11,7 @@ public sealed class VolumePage(Func<VolumeState?> volume) : IPage
     {
         if (volume() is not { } v) return;
         DrawSpeaker(f, 3, 5, v.Muted);
-        if (v.Muted) PixelText.Bold.Draw(f, 40, 7, "Sessiz");
+        if (v.Muted) PixelText.Bold.Draw(f, 40, 7, settings.Texts.Muted);
         else PixelText.Huge.DrawRight(f, 126, -1, v.Percent.ToString());
         f.Outline(2, 34, 124, 11);
         if (!v.Muted) f.Fill(4, 36, 120 * v.Percent / 100, 7);

@@ -26,11 +26,11 @@ public class PageTests
     [InlineData(16, 0, "5 saat")]
     [InlineData(16, 4, "eski")]     // old data says so instead of a wrong time left
     public void Caption_alternates_between_name_and_time_left(int minutes, int shown, string text) =>
-        Assert.Equal(text, ClaudePage.Caption("5 saat", Usage(1, 1).Session!, T0, T0.AddMinutes(minutes), TimeSpan.FromSeconds(shown)));
+        Assert.Equal(text, ClaudePage.Caption("5 saat", Usage(1, 1).Session!, T0, T0.AddMinutes(minutes), TimeSpan.FromSeconds(shown), Texts.Turkish));
 
     [Fact]
     public void A_reset_window_has_no_time_left_to_show() =>
-        Assert.Equal("5 saat", ClaudePage.Caption("5 saat", new(90, T0), T0, T0, TimeSpan.FromSeconds(4)));
+        Assert.Equal("5 saat", ClaudePage.Caption("5 saat", new(90, T0), T0, T0, TimeSpan.FromSeconds(4), Texts.Turkish));
 
     [Fact]
     public void Gauge_fills_from_left_to_right()
@@ -49,8 +49,8 @@ public class PageTests
     public void A_window_that_has_reset_shows_no_percent()
     {
         var w = new UsageWindow(90, T0);
-        Assert.Equal("--", ClaudePage.Percent(w, T0));
-        Assert.Equal("%90", ClaudePage.Percent(w, T0.AddSeconds(-1)));
+        Assert.Equal("--", ClaudePage.Percent(w, T0, Texts.Turkish));
+        Assert.Equal("%90", ClaudePage.Percent(w, T0.AddSeconds(-1), Texts.Turkish));
     }
 
     [Theory]
@@ -58,7 +58,7 @@ public class PageTests
     [InlineData(4, 2, "4s 02dk")]
     [InlineData(49, 0, "2g 1s")]
     public void Remaining_time_is_short_turkish(int h, int m, string text) =>
-        Assert.Equal(text, ClaudePage.Remaining(new TimeSpan(h, m, 0)));
+        Assert.Equal(text, ClaudePage.Remaining(new TimeSpan(h, m, 0), Texts.Turkish));
 
     [Fact]
     public void A_fuller_limit_fills_more_of_the_gauge() =>
@@ -73,17 +73,20 @@ public class PageTests
                     Render(new ClaudePage(() => reset, new Settings())).LitCount);
     }
 
-    [Fact]
-    public void Every_page_keeps_a_one_pixel_margin_for_the_burn_in_shift()
+    [Theory]
+    [InlineData("tr")]
+    [InlineData("en")]
+    public void Every_page_keeps_a_one_pixel_margin_for_the_burn_in_shift(string language)
     {
+        var s = new Settings { Language = language };
         IPage[] pages =
         [
-            new ClockPage(),
-            new ClaudePage(() => Usage(100, 100), new Settings()),
-            new VolumePage(() => new VolumeState("d", 100, false)),
-            new VolumePage(() => new VolumeState("d", 0, true)),
-            new BluetoothPage { Name = "Çok uzun adlı bir Bluetooth kulaklık (Örnek)", Connected = true },
-            new BluetoothPage { Name = "Hoparlör", Connected = false },
+            new ClockPage(s),
+            new ClaudePage(() => Usage(100, 100), s),
+            new VolumePage(() => new VolumeState("d", 100, false), s),
+            new VolumePage(() => new VolumeState("d", 0, true), s),
+            new BluetoothPage(s) { Name = "Çok uzun adlı bir Bluetooth kulaklık (Örnek)", Connected = true },
+            new BluetoothPage(s) { Name = "Hoparlör", Connected = false },
             new MusicPage(() => new Track("Çok uzun bir şarkı adı, ekrana sığmayan", "Bir Sanatçı ve Arkadaşları Orkestrası"), new Settings()),
         ];
         // 23:58 on Wednesday 30 September is about the widest clock page.
@@ -132,7 +135,7 @@ public class PageTests
     [Fact]
     public void Louder_draws_a_longer_bar_and_mute_looks_different()
     {
-        Frame At(int percent, bool muted) => Render(new VolumePage(() => new VolumeState("d", percent, muted)));
+        Frame At(int percent, bool muted) => Render(new VolumePage(() => new VolumeState("d", percent, muted), new Settings()));
         Assert.True(At(90, false).LitCount > At(20, false).LitCount + 200);
         Assert.NotEqual(At(50, false).Pack(), At(50, true).Pack());
     }

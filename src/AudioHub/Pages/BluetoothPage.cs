@@ -2,7 +2,7 @@ using AudioHub.Display;
 
 namespace AudioHub.Pages;
 
-public sealed class BluetoothPage : IPage
+public sealed class BluetoothPage(Settings settings) : IPage
 {
     public string Name { get; set; } = "";
     public bool Connected { get; set; }
@@ -13,7 +13,7 @@ public sealed class BluetoothPage : IPage
     {
         DrawRune(f, 6, 3);
         PixelText.Small.Draw(f, 30, 1, "Bluetooth");
-        PixelText.Bold.Draw(f, 30, 14, Connected ? "Bağlandı" : "Ayrıldı");
+        PixelText.Bold.Draw(f, 30, 14, Connected ? settings.Texts.Connected : settings.Texts.Disconnected);
         Marquee.Draw(f, PixelText.Small, 33, Name, shown);
     }
 

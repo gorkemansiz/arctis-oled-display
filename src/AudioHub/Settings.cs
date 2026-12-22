@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AudioHub;
 
@@ -15,6 +17,12 @@ public sealed class Settings
 
     /// <summary>How long a page picked with the keyboard stays.</summary>
     public int BrowseSeconds { get; set; } = 30;
+
+    /// <summary>"tr", "en", or "auto" to follow Windows.</summary>
+    public string Language { get; set; } = "auto";
+
+    [JsonIgnore]
+    public Texts Texts => Texts.For(Language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
 
     public bool ShowClaude { get; set; } = true;
     public bool ShowMusic { get; set; } = true;

@@ -25,20 +25,24 @@ static class Program
     {
         Directory.CreateDirectory(dir);
         var now = new DateTimeOffset(2026, 12, 22, 10, 34, 0, TimeSpan.FromHours(3));
-        var s = new Settings();
         UsageSnapshot Usage(int five, int week, double age = 0) =>
             new(new(five, now.AddMinutes(146)), new(week, now.AddHours(47.5)), now.AddMinutes(-age));
-        Save("1-clock", new ClockPage(), now);
-        Save("2-clock-wide", new ClockPage(), new DateTimeOffset(2026, 9, 30, 20, 48, 0, now.Offset));
-        Save("3-claude", new ClaudePage(() => Usage(12, 33), s), now);
-        Save("4-claude-old", new ClaudePage(() => Usage(100, 87, 30), s), now);
-        Save("5-music", new MusicPage(() => new Track("Gülümse", "Sezen Aksu"), s), now);
-        Save("6-music-long", new MusicPage(() => new Track("Şarkı adı ekrana sığmayacak kadar uzun", "東京事変"), s), now, 5);
+        foreach (var language in new[] { "tr", "en" })
+        {
+            var s = new Settings { Language = language };
+            Save(language + "-1-clock", new ClockPage(s), now);
+            Save(language + "-2-clock-wide", new ClockPage(s), new DateTimeOffset(2026, 9, 30, 20, 48, 0, now.Offset));
+            Save(language + "-3-claude", new ClaudePage(() => Usage(12, 33), s), now);
+            Save(language + "-4-claude-old", new ClaudePage(() => Usage(100, 87, 30), s), now);
+            Save(language + "-5-music", new MusicPage(() => new Track("Gülümse", "Sezen Aksu"), s), now);
+            Save(language + "-6-music-long", new MusicPage(() => new Track("Şarkı adı ekrana sığmayacak kadar uzun", "東京事変"), s), now, 5);
+            Save(language + "-7-volume", new VolumePage(() => new VolumeState("", 64, false), s), now);
+            Save(language + "-8-volume-muted", new VolumePage(() => new VolumeState("", 64, true), s), now);
+            Save(language + "-9-disconnected", new BluetoothPage(s) { Name = "Hoparlör", Connected = false }, now);
+            Save(language + "-9-bluetooth", new BluetoothPage(s) { Name = "Hoparlör", Connected = true }, now);
+            Save(language + "-3-claude-left", new ClaudePage(() => Usage(12, 33), s), now, 4);
+        }
 
-        Save("7-volume", new VolumePage(() => new VolumeState("", 64, false)), now);
-        Save("8-volume-muted", new VolumePage(() => new VolumeState("", 64, true)), now);
-        Save("9-bluetooth", new BluetoothPage { Name = "Hoparlör", Connected = true }, now);
-        Save("3-claude-left", new ClaudePage(() => Usage(12, 33), s), now, 4);
         int gif = 0;
         foreach (var own in GifScene.LoadFolder(gifFolder))
         {

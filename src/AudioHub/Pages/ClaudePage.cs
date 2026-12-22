@@ -1,3 +1,4 @@
+using System.Globalization;
 using AudioHub.Data;
 using AudioHub.Display;
 
@@ -16,20 +17,21 @@ public sealed class ClaudePage(Func<UsageSnapshot?> usage, Settings settings) : 
     public void Draw(Frame f, DateTimeOffset now, TimeSpan shown)
     {
         if (usage() is not { } u) return;
-        DrawGauge(f, 32, "5 saat", u.Session, u.FetchedAt, now, shown);
-        DrawGauge(f, 95, "Hafta", u.Week, u.FetchedAt, now, shown);
+        var texts = settings.Texts;
+        DrawGauge(f, 32, texts.FiveHours, u.Session, u.FetchedAt, now, shown, texts);
+        DrawGauge(f, 95, texts.Week, u.Week, u.FetchedAt, now, shown, texts);
     }
 
-    static void DrawGauge(Frame f, int cx, string name, UsageWindow? w, DateTimeOffset fetchedAt, DateTimeOffset now, TimeSpan shown)
+    static void DrawGauge(Frame f, int cx, string name, UsageWindow? w, DateTimeOffset fetchedAt, DateTimeOffset now, TimeSpan shown, Texts texts)
     {
         const int cy = 31;
         bool active = w != null && !HasReset(w, now);
         bool blinkedOff = active && IsUrgent(w!, now) && now.Second % 2 == 1;
         DrawArc(f, cx, cy, active && !blinkedOff ? Math.Min(w!.Percent, 100) / 100.0 : 0);
 
-        string percent = w == null ? "--" : Percent(w, now);
+        string percent = w == null ? "--" : Percent(w, now, texts);
         PixelText.Bold.Draw(f, cx - PixelText.Bold.Width(percent) / 2, cy - 14, percent);
-        string caption = w == null ? name : Caption(name, w, fetchedAt, now, shown);
+        string caption = w == null ? name : Caption(name, w, fetchedAt, now, shown, texts);
         PixelText.Small.Draw(f, cx - PixelText.Small.Width(caption) / 2, cy + 2, caption);
     }
 
@@ -49,16 +51,17 @@ public sealed class ClaudePage(Func<UsageSnapshot?> usage, Settings settings) : 
     }
 
     /// <summary>The line under a gauge takes turns: four seconds the name, four seconds the time left.</summary>
-    public static string Caption(string name, UsageWindow w, DateTimeOffset fetchedAt, DateTimeOffset now, TimeSpan shown) =>
+    public static string Caption(string name, UsageWindow w, DateTimeOffset fetchedAt, DateTimeOffset now, TimeSpan shown, Texts texts) =>
         (int)shown.TotalSeconds / 4 % 2 == 0 ? name
-        : now - fetchedAt > Fresh ? "eski"
-        : w.ResetsAt > now ? Remaining(w.ResetsAt.Value - now)
+        : now - fetchedAt > Fresh ? texts.Stale
+        : w.ResetsAt > now ? Remaining(w.ResetsAt.Value - now, texts)
         : name;
 
-    public static string Percent(UsageWindow w, DateTimeOffset now) => HasReset(w, now) ? "--" : $"%{w.Percent}";
+    public static string Percent(UsageWindow w, DateTimeOffset now, Texts texts) =>
+        HasReset(w, now) ? "--" : string.Format(CultureInfo.InvariantCulture, texts.PercentFormat, w.Percent);
 
-    public static string Remaining(TimeSpan t) =>
-        t.TotalDays >= 1 ? $"{(int)t.TotalDays}g {t.Hours}s"
-        : t.TotalHours >= 1 ? $"{t.Hours}s {t.Minutes:00}dk"
-        : $"{t.Minutes}dk";
+    public static string Remaining(TimeSpan t, Texts texts) =>
+        t.TotalDays >= 1 ? $"{(int)t.TotalDays}{texts.DayUnit} {t.Hours}{texts.HourUnit}"
+        : t.TotalHours >= 1 ? $"{t.Hours}{texts.HourUnit} {t.Minutes:00}{texts.MinuteUnit}"
+        : $"{t.Minutes}{texts.MinuteUnit}";
 }

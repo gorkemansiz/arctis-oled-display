@@ -29,8 +29,7 @@ is needed.
 
 <sub>These images are rendered by the app's own drawing code with sample data.</sub>
 
-> [!NOTE]
-> The text on the screen and in the tray menu is Turkish for now. Translations are welcome.
+The app speaks **English and Turkish**. It follows Windows, and you can switch from the tray menu.
 
 ## Features
 
@@ -65,7 +64,7 @@ dotnet publish src/AudioHub -c Release -r win-x64 --self-contained false -p:Publ
 .\dist\AudioHub.exe
 ```
 
-The app lives in the system tray. To start it with Windows, right-click its icon and tick **Windows ile başlat**.
+The app lives in the system tray. To start it with Windows, right-click its icon and tick **Start with Windows**.
 
 For the Claude gauges, sign in once from a terminal:
 
@@ -82,19 +81,20 @@ you pick stays for 30 seconds.
 
 | Item | What it does |
 |---|---|
-| Duraklat | Pause, and give the screen back to SteelSeries |
-| Claude sayfası | Turn the Claude screen on or off |
-| Şarkı sayfası | Turn the music screen on or off |
-| Ekran koruyucu | Turn the screensaver on or off |
-| Windows ile başlat | Start with Windows |
-| GIF klasörünü aç | Open the folder for your own GIFs |
-| Çıkış | Exit |
+| Pause | Pause, and give the screen back to SteelSeries |
+| Claude screen | Turn the Claude screen on or off |
+| Music screen | Turn the music screen on or off |
+| Screensaver | Turn the screensaver on or off |
+| Start with Windows | Launch the app when you sign in |
+| Dil / Language | Automatic, Türkçe or English; changes at once |
+| Open GIF folder | Open the folder for your own GIFs |
+| Exit | Close the app and give the screen back |
 
 ### Screensaver and your own GIFs
 
 The screensaver plays while Windows is locked, or after 5 minutes without mouse or keyboard when no music is playing.
 
-To add your own, choose **GIF klasörünü aç**, drop `.gif` files into the folder and restart the app. They take turns
+To add your own, choose **Open GIF folder**, drop `.gif` files into the folder and restart the app. They take turns
 with the eyes, one minute each. GIFs are cropped to fill the screen and converted to black and white, so bold shapes
 work best. Files over 20 MB or 4096 pixels per side are skipped.
 
@@ -105,6 +105,7 @@ restart the app after editing it by hand.
 
 | Setting | Default | Meaning |
 |---|:---:|---|
+| `Language` | `"auto"` | `"en"`, `"tr"`, or `"auto"`: Turkish if the Windows display language or regional format is Turkish, otherwise English |
 | `AlertSeconds` | `20` | How long the Claude screen stays when a limit is news |
 | `BrowseSeconds` | `30` | How long a screen picked with the keyboard stays |
 | `ScreensaverMinutes` | `5` | Idle time before the screensaver starts |
@@ -135,14 +136,14 @@ official SteelSeries interface for games and apps. It does not modify the firmwa
 <details>
 <summary><b>The base station still shows its own screen</b></summary>
 
-Make sure SteelSeries GG is running. The top line of the tray menu shows the state: *bağlı* means connected,
-*SteelSeries GG bekleniyor* means it is waiting for GG. The app reconnects by itself.
+Make sure SteelSeries GG is running. The top line of the tray menu shows whether the app is connected or waiting
+for GG. It reconnects by itself.
 </details>
 
 <details>
-<summary><b>The Claude screen never appears, or says "eski"</b></summary>
+<summary><b>The Claude screen never appears, or says "outdated"</b></summary>
 
-*Eski* means the figures are more than 15 minutes old, usually because the sign-in expired. Run `claude auth login` in a
+*Outdated* means the figures are more than 15 minutes old, usually because the sign-in expired. Run `claude auth login` in a
 terminal. If the screen never appears, check that `claude` works there at all.
 </details>
 
@@ -173,12 +174,15 @@ dotnet run --project src/AudioHub -- --preview preview   # save every screen as 
 | `src/AudioHub/Data` | Music, volume, Bluetooth and Claude usage |
 | `tests/AudioHub.Tests` | Unit tests, including a stand-in for the GG server |
 
+To add a language, copy one of the two text tables in `src/AudioHub/Texts.cs`, translate it, and add it to `Texts.For` and to
+the language menu in `TrayApp`.
+
 To add a screen, implement `IPage` and add it to the `PageDirector` list in `TrayApp`. Leave one pixel free on every
 side for the burn-in shift. To add a screensaver scene, implement `IScene` and add it to `ArtPage.BuiltIn`.
 
 ## Contributing
 
-Issues and pull requests are welcome, especially English or other translations and reports from other SteelSeries
+Issues and pull requests are welcome, especially translations and reports from other SteelSeries
 devices. Please run the tests before opening a pull request.
 
 ## License
