@@ -5,6 +5,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <Product>Arctis OLED Display</Product>
+    <AssemblyTitle>Arctis OLED Display</AssemblyTitle>
+    <Authors>gorkemansiz</Authors>
+    <Copyright>Copyright (c) 2026 gorkemansiz, MIT License</Copyright>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>

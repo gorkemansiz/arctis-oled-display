@@ -4,6 +4,7 @@
 
 **Give the OLED screen of an unused SteelSeries Arctis Pro Wireless base station a second life as a desk display.**
 
+[![Latest release](https://img.shields.io/github/v/release/gorkemansiz/arctis-oled-display)](https://github.com/gorkemansiz/arctis-oled-display/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: Windows 10 | 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)
@@ -49,7 +50,6 @@ The app speaks **English and Turkish**. It follows Windows, and you can switch f
 - Windows 10 (version 2004 or later) or Windows 11
 - A SteelSeries Arctis Pro Wireless base station, connected by USB
 - [SteelSeries GG](https://steelseries.com/gg), running in the background
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) to build the app
 - Optional: [Claude Code](https://code.claude.com), signed in, for the usage gauges
 
 Only the Arctis Pro Wireless has been tested. Other SteelSeries devices with a 128×48 screen may work, because the app
@@ -57,7 +57,19 @@ addresses the screen by its size.
 
 ## Installation
 
-There is no prebuilt download yet, so build it from source:
+1. Download `ArctisOledDisplay.exe` from the
+   [latest release](https://github.com/gorkemansiz/arctis-oled-display/releases/latest).
+2. Put it in a folder where it can stay, and run it. There is nothing to install.
+3. The app lives in the system tray. To start it with Windows, right-click its icon and tick **Start with Windows**.
+
+> [!NOTE]
+> The file is not code-signed, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**, or build it
+> yourself. Each release lists the SHA-256 checksum of its file.
+
+<details>
+<summary><b>Build from source</b></summary>
+
+You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ```powershell
 git clone https://github.com/gorkemansiz/arctis-oled-display.git
@@ -65,8 +77,7 @@ cd arctis-oled-display
 dotnet publish src/ArctisOledDisplay -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
 .\dist\ArctisOledDisplay.exe
 ```
-
-The app lives in the system tray. To start it with Windows, right-click its icon and tick **Start with Windows**.
+</details>
 
 For the Claude gauges, sign in once from a terminal:
 
