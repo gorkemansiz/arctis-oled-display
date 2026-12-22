@@ -1,4 +1,4 @@
-# AudioHub tasarım notu
+# Arctis OLED Display tasarım notu
 
 **Amaç:** Kullanılmayan Arctis Pro Wireless hub'ının (USB 1038:1290) 128×48 OLED ekranı masada
 saat, Claude Code limitleri ve çalan şarkıyı göstersin.

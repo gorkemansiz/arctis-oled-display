@@ -1,6 +1,6 @@
 <div align="center">
 
-# AudioHub
+# Arctis OLED Display
 
 **Give the OLED screen of an unused SteelSeries Arctis Pro Wireless base station a second life as a desk display.**
 
@@ -12,7 +12,7 @@
 
 </div>
 
-The headset is gone, but its base station still has a good 128×48 screen. AudioHub is a small Windows tray app that
+The headset is gone, but its base station still has a good 128×48 screen. Arctis OLED Display is a small Windows tray app that
 puts it to work: a clock, the current song, your Claude Code limits, and a screensaver when you walk away. No headset
 is needed.
 
@@ -58,10 +58,10 @@ addresses the screen by its size.
 There is no prebuilt download yet, so build it from source:
 
 ```powershell
-git clone https://github.com/gorkemansiz/AudioHub.git
-cd AudioHub
-dotnet publish src/AudioHub -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
-.\dist\AudioHub.exe
+git clone https://github.com/gorkemansiz/arctis-oled-display.git
+cd arctis-oled-display
+dotnet publish src/ArctisOledDisplay -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+.\dist\ArctisOledDisplay.exe
 ```
 
 The app lives in the system tray. To start it with Windows, right-click its icon and tick **Start with Windows**.
@@ -100,7 +100,7 @@ work best. Files over 20 MB or 4096 pixels per side are skipped.
 
 ### Settings
 
-Settings are stored in `%APPDATA%\AudioHub\settings.json`. The file appears after you change something in the tray menu;
+Settings are stored in `%APPDATA%\ArctisOledDisplay\settings.json`. The file appears after you change something in the tray menu;
 restart the app after editing it by hand.
 
 | Setting | Default | Meaning |
@@ -115,18 +115,18 @@ restart the app after editing it by hand.
 
 ```text
 Windows (music, volume, Bluetooth, lock) ──┐
-                                           ├─► AudioHub ──► SteelSeries GG ──► Base station
-Claude Code (claude -p /usage) ────────────┘      localhost             USB
+                                           ├─► Arctis OLED Display ──► SteelSeries GG ──► Base station
+Claude Code (claude -p /usage) ────────────┘                 localhost             USB
 ```
 
-AudioHub draws each frame itself and sends it through [GameSense](https://github.com/SteelSeries/gamesense-sdk), the
+Arctis OLED Display draws each frame itself and sends it through [GameSense](https://github.com/SteelSeries/gamesense-sdk), the
 official SteelSeries interface for games and apps. It does not modify the firmware or talk to the device directly.
 
 ## Privacy and security
 
-- AudioHub makes no internet connections of its own. Frames go only to SteelSeries GG on your computer, and any other
+- Arctis OLED Display makes no internet connections of its own. Frames go only to SteelSeries GG on your computer, and any other
   address is refused.
-- Usage limits are read by running `claude -p /usage` every 5 minutes. Claude Code makes that connection; AudioHub never
+- Usage limits are read by running `claude -p /usage` every 5 minutes. Claude Code makes that connection; Arctis OLED Display never
   touches your credentials.
 - Song titles, device names and usage figures are never written to disk.
 - No administrator rights are needed.
@@ -163,18 +163,18 @@ USB recordings. If you know a way to read it, please open an issue.
 ## Development
 
 ```powershell
-dotnet test AudioHub.sln
-dotnet run --project src/AudioHub -- --preview preview   # save every screen as PNG
+dotnet test ArctisOledDisplay.sln
+dotnet run --project src/ArctisOledDisplay -- --preview preview   # save every screen as PNG
 ```
 
 | Path | Contents |
 |---|---|
-| `src/AudioHub/Pages` | The screens and the rules for which one is shown |
-| `src/AudioHub/Display` | Drawing, text and the GameSense connection |
-| `src/AudioHub/Data` | Music, volume, Bluetooth and Claude usage |
-| `tests/AudioHub.Tests` | Unit tests, including a stand-in for the GG server |
+| `src/ArctisOledDisplay/Pages` | The screens and the rules for which one is shown |
+| `src/ArctisOledDisplay/Display` | Drawing, text and the GameSense connection |
+| `src/ArctisOledDisplay/Data` | Music, volume, Bluetooth and Claude usage |
+| `tests/ArctisOledDisplay.Tests` | Unit tests, including a stand-in for the GG server |
 
-To add a language, copy one of the two text tables in `src/AudioHub/Texts.cs`, translate it, and add it to `Texts.For` and to
+To add a language, copy one of the two text tables in `src/ArctisOledDisplay/Texts.cs`, translate it, and add it to `Texts.For` and to
 the language menu in `TrayApp`.
 
 To add a screen, implement `IPage` and add it to the `PageDirector` list in `TrayApp`. Leave one pixel free on every
@@ -189,5 +189,5 @@ devices. Please run the tests before opening a pull request.
 
 [MIT](LICENSE)
 
-AudioHub is an independent project and is not affiliated with or endorsed by SteelSeries or Anthropic. All product names
+Arctis OLED Display is an independent project and is not affiliated with or endorsed by SteelSeries or Anthropic. All product names
 are trademarks of their owners.
