@@ -112,12 +112,10 @@ restart the app after editing it by hand.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    W["Windows<br>music, volume, Bluetooth, lock state"] --> A[AudioHub]
-    C["Claude Code<br>claude -p /usage"] --> A
-    A -- "128×48 frames<br>over localhost" --> G[SteelSeries GG]
-    G -- USB --> H[Base station]
+```text
+Windows (music, volume, Bluetooth, lock) ──┐
+                                           ├─► AudioHub ──► SteelSeries GG ──► Base station
+Claude Code (claude -p /usage) ────────────┘      localhost             USB
 ```
 
 AudioHub draws each frame itself and sends it through [GameSense](https://github.com/SteelSeries/gamesense-sdk), the
@@ -165,7 +163,7 @@ USB recordings. If you know a way to read it, please open an issue.
 
 ```powershell
 dotnet test AudioHub.sln
-dotnet run --project src/AudioHub -- --preview preview   # writes every screen as a PNG, no device needed
+dotnet run --project src/AudioHub -- --preview preview   # save every screen as PNG
 ```
 
 | Path | Contents |
