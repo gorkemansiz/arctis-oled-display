@@ -8,7 +8,9 @@
 ![Platform: Windows 10 | 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)
 
-<img src="docs/images/screensaver.gif" width="544" alt="Screensaver: pixel-art eyes opening, looking around and blinking in the dark">
+<img src="docs/images/demo.gif" width="720" alt="The base station on a desk, showing the clock, a song, the volume, Claude Code gauges, a Bluetooth notice and the screensaver in turn">
+
+<sub>3D mockup of the base station. The picture on its screen is real output from the app.</sub>
 
 </div>
 
@@ -91,6 +93,8 @@ you pick stays for 30 seconds.
 | Exit | Close the app and give the screen back |
 
 ### Screensaver and your own GIFs
+
+<img src="docs/images/screensaver.gif" width="544" alt="Screensaver: pixel-art eyes opening, looking around and blinking in the dark">
 
 The screensaver plays while Windows is locked, or after 5 minutes without mouse or keyboard when no music is playing.
 
